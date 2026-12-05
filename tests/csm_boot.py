@@ -24,6 +24,7 @@ from setup_common import Machine, expect  # noqa: E402
 from mbr_image import MESSAGE, write_image  # noqa: E402
 
 TARGET = "Harddisk (PCI 00:09.0)"
+TUI_TARGET = "HDD: " + TARGET          # the text menu shows the device type first
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 fw = Path(sys.argv[1])
@@ -71,22 +72,22 @@ try:
         if time.time() - t0 > 40:
             raise TimeoutError("Boot Menu did not open")
         m.q.key("f12")
-    expect(m.screen_has(TARGET, timeout=5), "the Boot Menu lists %r" % TARGET)
+    expect(m.screen_has(TUI_TARGET, timeout=5), "the Boot Menu lists %r" % TUI_TARGET)
     time.sleep(1.0)
 
     # Menu order = order in which the entries are first drawn.
     text = ANSI.sub("\n", m.q.buf)          # raw stream: cursor moves end each drawn piece
     names = []
-    entry = re.compile(r"Harddisk \(PCI [0-9A-F:.]+\)|UEFI \S.*?(?=\s{2,}|$)|EFI Internal Shell|Enter Setup")
+    entry = re.compile(r"(?:HDD|USB|CD/DVD|Network|FDD): \S.*?(?=\s{2,}|$)|EFI Internal Shell|<Enter Setup>")
     for ln in text.splitlines():
         for e in entry.findall(ln):
             if e not in names:
                 names.append(e)
-    expect(TARGET in names, "found the entry in the menu %r" % names)
+    expect(TUI_TARGET in names, "found the entry in the menu %r" % names)
     m.shot("boot-menu")
 
     m.clear()
-    m.keys(*(["down"] * names.index(TARGET)), "ret")
+    m.keys(*(["down"] * names.index(TUI_TARGET)), "ret")
     expect(m.screen_has(MESSAGE.decode().strip(), timeout=30), "the MBR boot sector ran (legacy boot)")
     m.shot("legacy-boot")
 finally:
