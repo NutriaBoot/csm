@@ -1,0 +1,50 @@
+## @file
+#  CsmPkg - Compatibility Support Module (legacy BIOS boot) for EDK II,
+#  as an external package. The modules come from EDK II OvmfPkg at
+#  edk2-stable202311, the last release that included them; the protocol and
+#  GUID values below are unchanged from that release.
+#
+#  Copyright (c) 2006 - 2023, Intel Corporation. All rights reserved.<BR>
+#  Copyright (c) 2026, NutriaBoot contributors.
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME      = CsmPkg
+  PACKAGE_GUID      = 5d2b8e14-7c39-4a60-b1f7-93e0a4c68d25
+  PACKAGE_VERSION   = 0.1
+
+[Includes]
+  Include
+
+[LibraryClasses]
+
+[Guids]
+  gCsmPkgTokenSpaceGuid = { 0x8c51e6a3, 0x2f94, 0x4b7d, { 0x9e, 0x16, 0x40, 0xa8, 0xd3, 0x7c, 0x52, 0xe9 } }
+  gEfiLegacyBiosGuid                    = {0x2E3044AC, 0x879F, 0x490F, {0x97, 0x60, 0xBB, 0xDF, 0xAF, 0x69, 0x5F, 0x50}}
+  gEfiLegacyDevOrderVariableGuid        = {0xa56074db, 0x65fe, 0x45f7, {0xbd, 0x21, 0x2d, 0x2b, 0xdd, 0x8e, 0x96, 0x52}}
+
+[Protocols]
+  gEfiLegacy8259ProtocolGuid            = {0x38321dba, 0x4fe0, 0x4e17, {0x8a, 0xec, 0x41, 0x30, 0x55, 0xea, 0xed, 0xc1}}
+  gEfiFirmwareVolumeProtocolGuid        = {0x389F751F, 0x1838, 0x4388, {0x83, 0x90, 0xcd, 0x81, 0x54, 0xbd, 0x27, 0xf8}}
+  gEfiIsaAcpiProtocolGuid               = {0x64a892dc, 0x5561, 0x4536, {0x92, 0xc7, 0x79, 0x9b, 0xfc, 0x18, 0x33, 0x55}}
+  gEfiIsaIoProtocolGuid                 = {0x7ee2bd44, 0x3da0, 0x11d4, {0x9a, 0x38, 0x0, 0x90, 0x27, 0x3f, 0xc1, 0x4d}}
+  gEfiLegacyBiosProtocolGuid            = {0xdb9a1e3d, 0x45cb, 0x4abb, {0x85, 0x3b, 0xe5, 0x38, 0x7f, 0xdb, 0x2e, 0x2d}}
+  gEfiLegacyBiosPlatformProtocolGuid    = {0x783658a3, 0x4172, 0x4421, {0xa2, 0x99, 0xe0, 0x09, 0x07, 0x9c, 0x0c, 0xb4}}
+  gEfiLegacyInterruptProtocolGuid       = {0x31ce593d, 0x108a, 0x485d, {0xad, 0xb2, 0x78, 0xf2, 0x1f, 0x29, 0x66, 0xbe}}
+  gEfiVgaMiniPortProtocolGuid           = {0xc7735a2f, 0x88f5, 0x4882, {0xae, 0x63, 0xfa, 0xac, 0x8c, 0x8b, 0x86, 0xb3}}
+
+[PcdsFixedAtBuild, PcdsPatchableInModule, PcdsDynamic, PcdsDynamicEx]
+  gCsmPkgTokenSpaceGuid.Pcd8259LegacyModeMask|0xFFFF|UINT16|0x00000001
+  gCsmPkgTokenSpaceGuid.Pcd8259LegacyModeEdgeLevel|0x0000|UINT16|0x00000002
+  gCsmPkgTokenSpaceGuid.PcdBiosVideoSetTextVgaModeEnable|FALSE|BOOLEAN|0x00000003
+  gCsmPkgTokenSpaceGuid.PcdBiosVideoCheckVbeEnable|TRUE|BOOLEAN|0x00000004
+  gCsmPkgTokenSpaceGuid.PcdBiosVideoCheckVgaEnable|TRUE|BOOLEAN|0x00000005
+  gCsmPkgTokenSpaceGuid.PcdLegacyBiosCacheLegacyRegion|TRUE|BOOLEAN|0x00000006
+  gCsmPkgTokenSpaceGuid.PcdEbdaReservedMemorySize|0x8000|UINT32|0x00000007
+  gCsmPkgTokenSpaceGuid.PcdOpromReservedMemoryBase|0x60000|UINT32|0x00000008
+  gCsmPkgTokenSpaceGuid.PcdOpromReservedMemorySize|0x28000|UINT32|0x00000009
+  gCsmPkgTokenSpaceGuid.PcdEndOpromShadowAddress|0xdffff|UINT32|0x0000000a
+  gCsmPkgTokenSpaceGuid.PcdLowPmmMemorySize|0x10000|UINT32|0x0000000b
+  gCsmPkgTokenSpaceGuid.PcdHighPmmMemorySize|0x400000|UINT32|0x0000000c

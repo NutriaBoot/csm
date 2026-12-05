@@ -1,0 +1,4 @@
+/CsmPkg/Csm16/Csm16.bin
+/out/
+*.pyc
+__pycache__/
