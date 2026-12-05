@@ -9,8 +9,9 @@ upstream EDK II. It is part of NutriaBoot and is built through
 
 ## Status
 
-Legacy boot from an MBR disk works on QEMU (OVMF X64, Q35, without SMM).
-Not tested on real hardware. x86 only.
+Legacy boot from an MBR disk works on QEMU (OVMF X64, Q35, without SMM),
+from the boot menu of both the text and the touch interface. Not tested on
+real hardware. x86 only.
 
 ## Contents
 
@@ -37,6 +38,10 @@ Changes from that release:
 - Legacy boot options created at a boot are placed after the UEFI boot
   options, so that adding the CSM does not change which device boots by
   default. Boot options the user has ordered are not moved.
+- LegacyBiosDxe accepts that page 0 cannot be allocated. Since EDK II commit
+  91bb5cee36 ("MdeModulePkg: Don't Allocate Page 0", June 2025) the DXE core
+  refuses to allocate page 0 and never hands it out, so the interrupt vector
+  table and BIOS data area can still use it.
 
 ## CSM16
 
@@ -89,11 +94,12 @@ platform as follows:
 
     scripts/build-platform.sh ovmf-x64 TUI DEBUG --test --csm
     scripts/collect-fw.sh ovmf-x64 TUI DEBUG --csm
-    python3 ../edk2-csm/tests/csm_boot.py out/fw/ovmf-x64-tuicsm-debug
+    python3 ../edk2-csm/tests/csm_boot.py out/fw/ovmf-x64-tuicsm-debug TUI
 
 `tests/csm_boot.py` attaches a disk with a small MBR boot sector
 (`tests/mbr_image.py`), boots it from the boot menu and checks the text the
-boot sector prints.
+boot sector prints. With a GUI build and `GUI`, the boot menu is operated by
+touch.
 
 ## License
 

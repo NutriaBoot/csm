@@ -97,6 +97,8 @@ AllocateLegacyMemory (
 
   if (!EFI_ERROR (Status)) {
     *Result = (EFI_PHYSICAL_ADDRESS)(UINTN)MemPage;
+  } else {
+    DEBUG ((DEBUG_INFO, "LegacyBios: allocating %u pages at 0x%lx (type %d): %r\n", Pages, StartPageAddress, AllocateType, Status));
   }
 
   return Status;
@@ -992,14 +994,19 @@ LegacyBiosInstall (
   //
   // Allocate 0 - 4K for real mode interrupt vectors and BDA.
   //
-  AllocateLegacyMemory (
-    AllocateAddress,
-    EfiReservedMemoryType,
-    0,
-    1,
-    &MemoryAddress
-    );
-  ASSERT (MemoryAddress == 0x000000000);
+  // Since edk2 commit 91bb5cee36 ("MdeModulePkg: Don't Allocate Page 0",
+  // 2025-06) the DXE core refuses AllocateAddress at 0 and never hands out
+  // page 0 to anyone, so the page is free for the IVT and BDA either way.
+  //
+  MemoryAddress = 0;
+  Status        = AllocateLegacyMemory (
+                    AllocateAddress,
+                    EfiReservedMemoryType,
+                    0,
+                    1,
+                    &MemoryAddress
+                    );
+  ASSERT (Status == EFI_NOT_FOUND || (!EFI_ERROR (Status) && MemoryAddress == 0x000000000));
 
   ClearPtr = (VOID *)((UINTN)0x0000);
 
