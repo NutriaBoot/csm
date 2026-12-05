@@ -1,11 +1,23 @@
 # NutriaBoot CSM
 
+<img src="docs/images/logo.svg" width="96" alt="NutriaBoot logo">
+
 CsmPkg adds a Compatibility Support Module (CSM) to EDK II, so that x86
 firmware can boot operating systems and disks that use a legacy BIOS (MBR
 boot sectors, INT 13h, VGA BIOS). EDK II removed its CSM in 2023; this
 package carries those modules as an external package, without changes to
 upstream EDK II. It is part of NutriaBoot and is built through
 [NutriaBoot Setup](https://github.com/NutriaBoot/setup).
+
+## Screenshots
+
+Boot menu of a TUI build with a legacy boot option.
+
+![Boot menu](docs/images/boot-menu.png)
+
+A legacy MBR boot sector running after it was chosen.
+
+![Legacy boot](docs/images/legacy-boot.png)
 
 ## Status
 
