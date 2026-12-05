@@ -1,12 +1,19 @@
 """Legacy boot through the CSM.
 
-A disk with a real-mode MBR (tests/mbr_image.py) is attached as virtio-blk at
-PCI 00:09.0. The test opens the Boot Menu of NutriaBoot Setup, checks that the
-CSM created a legacy boot option for that disk, boots it, and waits for the
-text the boot sector prints to the screen and the serial port.
+A disk with a real-mode MBR (tests/mbr_image.py) is attached at PCI 00:09.0
+(virtio-blk, or an SD card / eMMC on an SD host controller). The test opens
+the Boot Menu of NutriaBoot Setup, checks that the CSM created a legacy boot
+option for that disk, boots it, and waits for the text the boot sector prints
+to the screen and the serial port.
 
-Usage: python3 tests/csm_boot.py <firmware directory of a --csm --test build> [TUI|GUI]
+Usage: python3 tests/csm_boot.py <firmware directory of a --csm --test build> [TUI|GUI] [virtio|sd|emmc]
 GUI: the Boot Menu is operated by touch (virtio-tablet).
+emmc: upstream QEMU (up to 10.1 at least) cannot run it. Its emmc device cannot
+be added with -device and reports EXT_CSD revision 3 without partitioning
+support, which EmmcDxe rejects (it needs revision 5, eMMC 4.41, as on real
+chips); with no UEFI block device the CSM makes no legacy boot option. It
+needs a QEMU build that makes the device user-creatable and sets
+ext_csd[EXT_CSD_REV] = 5 and ext_csd[EXT_CSD_PARTITION_SUPPORT] = 1.
 Needs the edk2-setup and edk2-gui checkouts beside this one (QEMU harness and
 test helpers).
 """
@@ -29,12 +36,22 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 fw = Path(sys.argv[1])
 ui = sys.argv[2].upper() if len(sys.argv) > 2 else "TUI"
-out = HERE.parent / "out" / ("csm-boot-" + ui.lower())
+bus = sys.argv[3].lower() if len(sys.argv) > 3 else "virtio"
+# The disk sits at PCI 00:09.0 on every bus, so the legacy option has the same name.
+DEVICES = {
+    "virtio": ["-device", "virtio-blk-pci,drive=legacy,addr=0x9"],
+    # SD host controller (SDHCI) with an SD card or an eMMC chip on it, as
+    # on x86 tablets. CSM16 drives it in PIO mode.
+    "sd": ["-device", "sdhci-pci,addr=0x9", "-device", "sd-card,drive=legacy"],
+    "emmc": ["-device", "sdhci-pci,addr=0x9", "-device", "emmc,drive=legacy"],
+}
+if bus not in DEVICES:
+    sys.exit("bus must be one of: " + ", ".join(DEVICES))
+out = HERE.parent / "out" / ("csm-boot-%s-%s" % (ui.lower(), bus))
 if (out / "debug.log").exists():
     (out / "debug.log").unlink()
 img = write_image(out / "mbr.img")
-disk = ["-drive", "file=%s,format=raw,if=none,id=legacy" % img,
-        "-device", "virtio-blk-pci,drive=legacy,addr=0x9"]
+disk = ["-drive", "file=%s,format=raw,if=none,id=legacy" % img] + DEVICES[bus]
 if ui == "GUI":
     from gui_common import Touch, TABLET  # noqa: E402
     disk = TABLET + disk

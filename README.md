@@ -54,7 +54,9 @@ license.
 
 The image must fit in 128 KiB, the space LegacyBiosDxe reserves below 1 MiB.
 The script therefore leaves out the boot splash, TPM support, rarely used
-SCSI controllers, SD cards and UHCI/OHCI USB controllers.
+SCSI controllers, SD cards and UHCI/OHCI USB controllers. Build with
+`--csm-sdcard` instead of `--csm` to keep SD card and eMMC support (PCI SD
+host controllers, about 3 KiB), for x86 tablets that boot from eMMC.
 
 ## Building
 
@@ -66,7 +68,8 @@ then build with `--csm`:
     cd edk2-setup
     scripts/build-platform.sh ovmf-x64 TUI DEBUG --csm
 
-`--csm` builds the CSM16 binary if it is missing, and changes the derived
+`--csm` builds the CSM16 binary if it is missing or was built with other
+options, and changes the derived
 platform as follows:
 
 - adds the drivers above and `NullMemoryTestDxe`;
@@ -86,6 +89,12 @@ platform as follows:
 - SeaBIOS identifies a disk by its PCI device. Two disks on one controller
   (for example two SATA ports of one AHCI controller) get two boot options,
   but SeaBIOS boots the first disk of that controller for both.
+- SD and eMMC (`--csm-sdcard`): the CSM makes legacy boot options only for disks that UEFI
+  sees, so `SdMmcPciHcDxe` with `SdDxe` / `EmmcDxe` must accept the card
+  (`EmmcDxe` needs eMMC 4.41 or later). The SD host controller must be
+  visible on PCI: SeaBIOS does not find controllers that the platform has
+  switched to ACPI mode, as many Bay Trail and Cherry Trail tablets do for
+  their eMMC controller. Transfers use PIO and are slow.
 - Real hardware needs a platform library in place of `CsmSupportLibQemu`
   (shadow RAM control, interrupt routing) and a CSM16 that works on that
   board.
@@ -99,7 +108,9 @@ platform as follows:
 `tests/csm_boot.py` attaches a disk with a small MBR boot sector
 (`tests/mbr_image.py`), boots it from the boot menu and checks the text the
 boot sector prints. With a GUI build and `GUI`, the boot menu is operated by
-touch.
+touch. A third argument picks the disk: `virtio` (default), `sd` for an SD
+card on `sdhci-pci` (build with `--csm-sdcard`), or `emmc` (needs a patched QEMU; see the comment at the
+top of the script).
 
 ## License
 
