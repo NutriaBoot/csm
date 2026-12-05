@@ -67,7 +67,7 @@ try:
         sys.exit(0)
 
     t0 = time.time()
-    while not m.screen_has("Enter:Boot", timeout=0.6, shot_on_fail=False):
+    while not m.screen_has("Please select boot device", timeout=0.6, shot_on_fail=False):
         if time.time() - t0 > 40:
             raise TimeoutError("Boot Menu did not open")
         m.q.key("f12")
