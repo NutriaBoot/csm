@@ -31,7 +31,10 @@ real hardware. x86 only.
     CsmPkg/BiosVideoDxe                  graphics output through the VGA BIOS (VBE)
     CsmPkg/8259InterruptControllerDxe    PIC driver (EFI_LEGACY_8259_PROTOCOL)
     CsmPkg/8254TimerDxe                  PIT timer driver
-    CsmPkg/Csm16                         CSM16 binary (built by scripts/build-csm16.sh)
+    CsmPkg/Csm16                         CSM16 binary (SeaBIOS, built by scripts/build-csm16.sh)
+    CsmPkg/CsmSettingsDxe                Setup page "CSM": CSM Support (load the CSM or not)
+    CsmPkg/CsmPlatformDxe                carrier of the platform CsmSupportLib
+    CsmPkg/PlatformOpRomDxe              legacy option ROMs from the firmware volume
     CsmPkg/Library/LegacyBootManagerLib  legacy boot options for the boot manager
     CsmPkg/Library/CsmSupportLibQemu     QEMU platform support (legacy region, IRQ routing)
     scripts/build-csm16.sh               builds the CSM16 binary from SeaBIOS
@@ -58,11 +61,14 @@ Changes from that release:
 ## CSM16
 
 The 16-bit part of the CSM is SeaBIOS built with `CONFIG_CSM=y`.
-`scripts/build-csm16.sh` fetches SeaBIOS (`SEABIOS_TAG`, default
-rel-1.17.0), builds it into `CsmPkg/Csm16/Csm16.bin` and keeps the build
-tree in the build workspace. SeaBIOS is licensed under the LGPLv3 and is not
-part of this repository; firmware images that include it are subject to its
-license.
+`CsmPkg/Csm16/Csm16.bin` is SeaBIOS rel-1.17.0 built by
+`scripts/build-csm16.sh` without `--sdcard` (`Csm16.options` records the
+options), so a build needs no network access. The script fetches SeaBIOS
+(`SEABIOS_TAG`, default rel-1.17.0) and rebuilds the binary when other
+options are asked for; it keeps the build tree in the build workspace.
+SeaBIOS is licensed under the LGPLv3 (source:
+https://github.com/coreboot/seabios, tag rel-1.17.0); firmware images that
+include it are subject to its license.
 
 The image must fit in 128 KiB, the space LegacyBiosDxe reserves below 1 MiB.
 The script therefore leaves out the boot splash, TPM support, rarely used
@@ -92,6 +98,27 @@ platform as follows:
 - sets `PcdPciMmio64Size` to 0, because legacy option ROMs need their BARs
   below 4 GiB.
 
+## Real hardware
+
+The CSM modules do not depend on a chipset. A platform adds:
+
+- a `CsmSupportLib` instance for its chipset (legacy region / PAM, PIRQ
+  routing, the PCI interrupt routing table), linked as a NULL library into
+  `CsmPlatformDxe`;
+- `CsmSettingsDxe`, `CsmPlatformDxe`, `8259InterruptControllerDxe`,
+  `LegacyBiosDxe` and `Csm16`, and `LegacyBootManagerLib` (NULL library) in
+  `BdsDxe` and the boot applications. A platform that keeps its own timer
+  (for example the HPET) leaves out `8254TimerDxe`: LegacyBiosDxe stops the
+  timer through the Timer Architectural Protocol around each 16-bit call;
+- optionally `PlatformOpRomDxe` with `PcdCsmPlatformOpRomFiles` for legacy
+  option ROMs kept in the firmware volume, such as the VGA BIOS of an
+  integrated graphics controller (no ROM BAR).
+
+`CsmSettingsDxe` installs `gCsmEnabledProtocolGuid` when "CSM Support" is
+enabled (default) and UEFI Secure Boot is not active. `CsmPlatformDxe` and
+`PlatformOpRomDxe` depend on it, and `LegacyBiosDxe` on the protocols of the
+library, so otherwise no part of the CSM starts.
+
 ## Limitations
 
 - SMM: upstream EDK II removed the handling of the default SMBASE for CSM
@@ -108,8 +135,7 @@ platform as follows:
   switched to ACPI mode, as many Bay Trail and Cherry Trail tablets do for
   their eMMC controller. Transfers use PIO and are slow.
 - Real hardware needs a platform library in place of `CsmSupportLibQemu`
-  (shadow RAM control, interrupt routing) and a CSM16 that works on that
-  board.
+  (see above). SeaBIOS as CSM16 has been run on QEMU only.
 
 ## Testing
 
@@ -126,5 +152,5 @@ top of the script).
 
 ## License
 
-BSD-2-Clause-Patent. See [License.txt](License.txt). SeaBIOS, used for the
-CSM16 binary, is LGPLv3 and is fetched at build time.
+BSD-2-Clause-Patent. See [License.txt](License.txt). `CsmPkg/Csm16/Csm16.bin`
+is SeaBIOS (LGPLv3).

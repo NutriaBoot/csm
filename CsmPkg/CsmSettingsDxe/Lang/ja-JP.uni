@@ -1,0 +1,13 @@
+// CSM settings: Japanese (ja-JP).
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+/=#
+
+#langdef ja-JP "日本語"
+
+#string STR_FORMSET_TITLE      #language ja-JP "CSM"
+#string STR_FORMSET_HELP       #language ja-JP "互換サポートモジュール：レガシー BIOS が要る OS やディスクを起動する。"
+#string STR_DISABLED           #language ja-JP "無効"
+#string STR_ENABLED            #language ja-JP "有効"
+#string STR_CSM_SUPPORT        #language ja-JP "CSM サポート"
+#string STR_CSM_SUPPORT_HELP   #language ja-JP "CSM を読み込み、レガシーのブートオプション（MBR のディスク）から起動できるようにする。UEFI セキュアブートが有効なときは読み込まない。変更は次の起動から。"

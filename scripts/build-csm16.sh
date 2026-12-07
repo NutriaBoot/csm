@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the CSM16 binary (SeaBIOS with CONFIG_CSM) into CsmPkg/Csm16/Csm16.bin.
-# SeaBIOS is LGPLv3; it is fetched and built here and is not part of this
-# repository. The work tree is kept under $WORKSPACE/seabios.
+# SeaBIOS is LGPLv3. The binary built without --sdcard is kept in the
+# repository (Csm16.options); the work tree is kept under $WORKSPACE/seabios.
 # Usage: scripts/build-csm16.sh [--sdcard] [--force]
 #   --sdcard  include SD card / eMMC support (PCI SD host controllers)
 set -eo pipefail

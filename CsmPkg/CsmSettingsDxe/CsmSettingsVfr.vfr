@@ -1,0 +1,36 @@
+///** @file
+//  Setup page "CSM".
+//
+//  Copyright (c) 2026, NutriaBoot contributors.<BR>
+//  SPDX-License-Identifier: BSD-2-Clause-Patent
+//**/
+
+#include <Uefi/UefiMultiPhase.h>
+#include <Guid/HiiPlatformSetupFormset.h>
+#include <Guid/CsmSettings.h>
+
+formset
+  guid      = CSM_SETTINGS_GUID,
+  title     = STRING_TOKEN(STR_FORMSET_TITLE),
+  help      = STRING_TOKEN(STR_FORMSET_HELP),
+  classguid = EFI_HII_PLATFORM_SETUP_FORMSET_GUID,
+
+  efivarstore CSM_SETTINGS,
+    attribute = EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_NON_VOLATILE,
+    name      = CsmSettings,
+    guid      = CSM_SETTINGS_GUID;
+
+  form formid = 1,
+    title = STRING_TOKEN(STR_FORMSET_TITLE);
+
+    oneof varid = CsmSettings.CsmSupport,
+      prompt = STRING_TOKEN(STR_CSM_SUPPORT),
+      help   = STRING_TOKEN(STR_CSM_SUPPORT_HELP),
+      flags  = RESET_REQUIRED,
+      option text = STRING_TOKEN(STR_DISABLED), value = 0, flags = 0;
+      option text = STRING_TOKEN(STR_ENABLED),  value = 1, flags = DEFAULT | MANUFACTURING;
+    endoneof;
+
+  endform;
+
+endformset;

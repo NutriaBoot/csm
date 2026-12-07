@@ -1,0 +1,31 @@
+## @file
+#  Carrier of the platform CsmSupportLib (linked in as a NULL library by the
+#  platform DSC), started only when the CSM is to be loaded
+#  (gCsmEnabledProtocolGuid, CsmSettingsDxe).
+#
+#  Copyright (c) 2026, NutriaBoot contributors.<BR>
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010017
+  BASE_NAME                      = CsmPlatformDxe
+  FILE_GUID                      = CDFD5830-52DE-4895-AB4B-70A31236D2E3
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = CsmPlatformDxeEntryPoint
+
+[Sources]
+  CsmPlatformDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CsmPkg/CsmPkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+
+[Depex]
+  gCsmEnabledProtocolGuid AND gEfiVariableArchProtocolGuid

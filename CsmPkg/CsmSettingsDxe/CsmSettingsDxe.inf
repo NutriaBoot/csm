@@ -1,0 +1,48 @@
+## @file
+#  Setup page "CSM" (variable L"CsmSettings") and the decision whether the
+#  CSM is loaded in this boot (gCsmEnabledProtocolGuid).
+#
+#  Copyright (c) 2026, NutriaBoot contributors.<BR>
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010017
+  BASE_NAME                      = CsmSettingsDxe
+  FILE_GUID                      = 73547E4B-BC11-42D0-B711-7A6AABC8C7D4
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = CsmSettingsDxeEntryPoint
+
+[Sources]
+  CsmSettingsDxe.c
+  CsmSettingsVfr.vfr
+  CsmSettingsFont.c
+  Lang/en-US.uni
+  Lang/ja-JP.uni
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  CsmPkg/CsmPkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  HiiLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiRuntimeServicesTableLib
+
+[Guids]
+  gCsmSettingsGuid                   ## PRODUCES ## Variable
+  gEfiGlobalVariableGuid             ## CONSUMES ## Variable:L"SecureBoot"
+
+[Protocols]
+  gCsmEnabledProtocolGuid            ## SOMETIMES_PRODUCES
+  gEfiDevicePathProtocolGuid         ## PRODUCES
+
+[Depex]
+  gEfiHiiDatabaseProtocolGuid AND gEfiVariableArchProtocolGuid AND gEfiVariableWriteArchProtocolGuid

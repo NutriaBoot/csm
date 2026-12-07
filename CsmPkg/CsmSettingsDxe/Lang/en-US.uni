@@ -1,0 +1,13 @@
+// CSM settings: English (en-US).
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+/=#
+
+#langdef en-US "English"
+
+#string STR_FORMSET_TITLE      #language en-US "CSM"
+#string STR_FORMSET_HELP       #language en-US "Compatibility Support Module: boot operating systems and disks that need a legacy BIOS."
+#string STR_DISABLED           #language en-US "Disabled"
+#string STR_ENABLED            #language en-US "Enabled"
+#string STR_CSM_SUPPORT        #language en-US "CSM Support"
+#string STR_CSM_SUPPORT_HELP   #language en-US "Load the CSM, so that legacy boot options (MBR disks) can boot. The CSM is not loaded while UEFI Secure Boot is active. A change counts from the next boot."

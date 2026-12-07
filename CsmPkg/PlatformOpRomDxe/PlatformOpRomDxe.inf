@@ -1,0 +1,44 @@
+## @file
+#  Legacy option ROMs from the firmware volume (PcdCsmPlatformOpRomFiles)
+#  for PCI devices that have none of their own, through the
+#  EFI_PCI_OVERRIDE_PROTOCOL.
+#
+#  Copyright (c) 2026, NutriaBoot contributors.<BR>
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010017
+  BASE_NAME                      = PlatformOpRomDxe
+  FILE_GUID                      = 4F562D42-8251-46FD-8CFA-A8EB202A99CE
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = PlatformOpRomDxeEntryPoint
+
+[Sources]
+  PlatformOpRomDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  CsmPkg/CsmPkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  DxeServicesLib
+  MemoryAllocationLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiPciIoProtocolGuid              ## CONSUMES
+  gEfiPciOverrideProtocolGuid        ## PRODUCES
+
+[Pcd]
+  gCsmPkgTokenSpaceGuid.PcdCsmPlatformOpRomFiles  ## CONSUMES
+
+[Depex]
+  gCsmEnabledProtocolGuid
